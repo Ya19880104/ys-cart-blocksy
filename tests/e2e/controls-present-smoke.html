@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>頁首 controls 與現有抽屜</title>
+<link rel="stylesheet" href="{{CORE_URL}}/assets/css/ys-ec-cart.css">
+<link rel="stylesheet" href="{{SELF_URL}}/assets/css/ys-cart-blocksy.css">
+<body><header id="hdr"><a href="#cart" class="ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer" aria-expanded="false">Cart</a></header>
+<main>內容</main><div data-ys-cart-blocksy-drawer-host><div data-ys-cart-blocksy-drawer-backdrop></div>{{MINI_CART_HTML}}</div>
+<script id="ys-e2e-results" type="application/json"></script>
+<script src="{{SELF_URL}}/tests/e2e/support/e2e.js"></script>
+<script src="{{CORE_URL}}/assets/js/ys-ec-cart.js"></script><script src="{{BLOCKSY_JS_URL}}"></script>
+<script>
+ysE2E.run(async function () {
+ var A=ysE2E.assert, tick=ysE2E.tick, P=document.getElementById('ys-ec-mini-cart-panel');
+ var T=function(){return document.querySelector('a.ys-cart-blocksy-cart');};
+ A('初始關閉時即補 controls', T().getAttribute('aria-controls')===P.id && T().getAttribute('aria-expanded')==='false');
+ T().click(); await tick();
+ A('點擊仍開抽屜並同步 expanded', YsCartBlocksy.miniCart.isOpen() && T().getAttribute('aria-expanded')==='true');
+ document.getElementById('hdr').innerHTML='<a href="#cart" class="ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer" aria-expanded="false">New</a>';
+ await tick();
+ A('重繪 trigger 補 controls 並保留開啟狀態', T().getAttribute('aria-controls')===P.id && T().getAttribute('aria-expanded')==='true');
+ T().click(); await tick();
+ A('再次點擊仍關抽屜', !YsCartBlocksy.miniCart.isOpen() && T().getAttribute('aria-expanded')==='false');
+ A('關閉後 controls 仍指存在面板', T().getAttribute('aria-controls')===P.id);
+});
+</script></body></html>

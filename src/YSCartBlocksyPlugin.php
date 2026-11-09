@@ -119,6 +119,10 @@ final class YSCartBlocksyPlugin {
 		if ( \YangSheep\Ecommerce\YSEcommerce::get_instance()->is_feature_enabled( 'floating_cart' ) ) {
 			return; // 核心自己有輸出，頁首 icon 直接開核心的面板。
 		}
+		$checkout = '\\YangSheep\\Ecommerce\\Services\\Storefront\\YSCheckoutService';
+		if ( class_exists( $checkout ) && method_exists( $checkout, 'checkout_form_rendered' ) && $checkout::checkout_form_rendered() ) {
+			return; // 核心 3.0.2：結帳或補付款表單已輸出，不再渲染抽屜或讀取購物車。
+		}
 		if ( ! (bool) apply_filters( 'ys_ec_render_standard_chrome', true, [ 'piece' => 'mini_cart' ] ) ) {
 			return; // 與核心同一個 opt-out 契約（affiliate landing 等）。
 		}
