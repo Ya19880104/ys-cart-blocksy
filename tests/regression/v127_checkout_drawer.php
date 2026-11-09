@@ -1,6 +1,27 @@
 <?php
-/** 1.2.7：實際渲染頁首與頁尾；舊核心能力以各次 CLI 呼叫隔離，不派生 PHP。 */
+/** 1.2.7：實際渲染頁首與頁尾；無參數時依序跑三模式，有模式時不派生 PHP。 */
 declare(strict_types=1);
+
+namespace {
+    if (!isset($argv[1])) {
+        $codes = [];
+        foreach (['current', 'legacy', 'absent'] as $mode) {
+            echo "### v127 {$mode}\n";
+            $proc = proc_open([PHP_BINARY, '-d', 'display_errors=stderr', '-d', 'error_reporting=-1', __FILE__, $mode],
+                [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+            if (!is_resource($proc)) { $codes[$mode] = 1; continue; }
+            fclose($pipes[0]);
+            echo stream_get_contents($pipes[1]);
+            $err = stream_get_contents($pipes[2]);
+            fclose($pipes[1]); fclose($pipes[2]);
+            $code = proc_close($proc);
+            if ('' !== $err) { fwrite(STDERR, $err); }
+            $codes[$mode] = 0 === $code && '' === $err ? 0 : 1;
+        }
+        echo 'v127 modes: ' . json_encode($codes) . "\n";
+        exit(max($codes));
+    }
+}
 
 namespace YangSheep\Ecommerce {
     final class YSEcommerce {
@@ -22,20 +43,30 @@ namespace YangSheep\Ecommerce\Services\Setup {
         public static function url(string $page, string $fallback): string { return '#' . $page; }
     }
 }
+namespace YangSheep\Ecommerce\Services\Storefront {
+    if ('current' === $argv[1]) {
+        final class YSCheckoutService {
+            public static bool $rendered = false;
+            public static function checkout_form_rendered(): bool { return self::$rendered; }
+        }
+    } elseif ('legacy' === $argv[1]) {
+        final class YSCheckoutService {}
+    }
+}
 namespace {
     $root = dirname(__DIR__, 2);
     define('ABSPATH', $root . '/');
     define('YS_ECOMMERCE_VERSION', '3.0.2');
     define('YS_CART_BLOCKSY_DRAWER_MIN_CORE', '2.58.2');
     define('YS_ECOMMERCE_PATH', $root . '/tests/fixtures/v127-core/');
-    $mode = $argv[1] ?? 'current';
-    if ('current' === $mode) {
-        eval('namespace YangSheep\\Ecommerce\\Services\\Storefront; final class YSCheckoutService { public static bool $rendered = false; public static function checkout_form_rendered(): bool { return self::$rendered; } }');
-    } elseif ('legacy' === $mode) {
-        eval('namespace YangSheep\\Ecommerce\\Services\\Storefront; final class YSCheckoutService {}');
-    } elseif ('absent' !== $mode) {
+    $mode = $argv[1];
+    if (!in_array($mode, ['current', 'legacy', 'absent'], true)) {
         throw new \RuntimeException('模式只能是 current、legacy、absent');
     }
+    $checkout_autoloads = [];
+    spl_autoload_register(static function(string $class) use (&$checkout_autoloads): void {
+        if ('YangSheep\\Ecommerce\\Services\\Storefront\\YSCheckoutService' === $class) { $checkout_autoloads[] = $class; }
+    });
     function get_template(): string { return 'blocksy'; }
     function is_admin(): bool { return false; }
     function apply_filters(string $hook, mixed $value, mixed ...$args): mixed { return $GLOBALS['ys_v127_chrome'] ?? $value; }
@@ -84,6 +115,9 @@ namespace {
     } else {
         [$html, $reads] = $drawer();
         $check('舊核心沒有方法或類別時仍輸出', str_contains($html, 'data-ys-v127-template') && 1 === $reads);
+    }
+    if ('absent' === $mode) {
+        $check('一般頁不為檢查表單旗標自動載入結帳類別', [] === $checkout_autoloads);
     }
     echo "v127 {$mode}: {$pass} PASS / {$fail} FAIL\n";
     exit($fail ? 1 : 0);

@@ -14,6 +14,18 @@ declare(strict_types=1);
 $php   = PHP_BINARY;
 $tests = __DIR__;
 
+// 本機容量適配：同程序進入 v127，避免 run.php → v127 → 模式子程序三層 PHP。
+if ( isset( $argv[1] ) ) {
+	if ( '--v127-only' !== $argv[1] || 2 !== count( $argv ) ) {
+		fwrite( STDERR, "未知參數；只支援 --v127-only\n" );
+		exit( 2 );
+	}
+	echo "### regression v127_checkout_drawer.php (all modes)\n";
+	$argv = [ $tests . '/regression/v127_checkout_drawer.php' ];
+	$argc = 1;
+	require $argv[0];
+}
+
 $run = static function ( string $label, array $cmd ): int {
 	echo "\n### {$label}\n";
 	$spec  = [ 0 => [ 'file', 'php://stdin', 'r' ], 1 => [ 'pipe', 'w' ], 2 => [ 'pipe', 'w' ] ];

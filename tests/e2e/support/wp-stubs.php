@@ -35,16 +35,20 @@ namespace {
 
 namespace YangSheep\Ecommerce\Services\Subscription {
 	/** 一般實體商品快照沒有試用資料；3.0.2 樣板仍需此顯示介面。 */
-	final class YSSubscriptionTrialTerms {
-		public static function cart_line_sentence( array $item ): string { return ''; }
+	if ( ! class_exists( YSSubscriptionTrialTerms::class, false ) ) {
+		final class YSSubscriptionTrialTerms {
+			public static function cart_line_sentence( array $item ): string { return ''; }
+		}
 	}
 }
 
 namespace YangSheep\Ecommerce\Services\Gift {
 	/** 無贈品的受控快照，僅供本地抽屜互動驗證。 */
-	final class YSGiftSelectionService {
-		public static function get_instance(): self { return new self(); }
-		public function offers( array $params ): array { return [ 'generation' => null, 'gift_offers' => [] ]; }
+	if ( ! class_exists( YSGiftSelectionService::class, false ) ) {
+		final class YSGiftSelectionService {
+			public static function get_instance(): self { return new self(); }
+			public function offers( array $params ): array { return [ 'generation' => null, 'gift_offers' => [] ]; }
+		}
 	}
 }
 

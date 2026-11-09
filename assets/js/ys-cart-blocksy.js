@@ -71,10 +71,16 @@
 	function setExpanded(open) {
 		var p = panel();
 		triggers().forEach(function (el) {
-			el.setAttribute('aria-expanded', open ? 'true' : 'false');
 			// 頁首先於內容渲染；等實際面板存在才宣告 controls，重繪時也一併校正。
-			if (p) { el.setAttribute('aria-controls', p.id); }
-			else { el.removeAttribute('aria-controls'); }
+			if (p) {
+				el.setAttribute('aria-haspopup', 'dialog');
+				el.setAttribute('aria-expanded', open ? 'true' : 'false');
+				el.setAttribute('aria-controls', p.id);
+			} else {
+				el.removeAttribute('aria-haspopup');
+				el.removeAttribute('aria-expanded');
+				el.removeAttribute('aria-controls');
+			}
 		});
 		var h = host();
 		if (h) h.classList.toggle('ys-cart-blocksy-drawer-host--open', !!open);

@@ -16,7 +16,7 @@
 <!-- 核心右下角浮動購物車關閉：本外掛在 wp_footer(20) 以核心同一份樣板輸出抽屜（host＋遮罩） -->
 <header id="hdr">
   <a href="#ys-e2e-cart-page" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer"
-     aria-haspopup="dialog" aria-expanded="false" aria-controls="ys-ec-mini-cart-panel" aria-label="Cart">
+     aria-haspopup="dialog" aria-expanded="false" aria-label="Cart">
     <span class="ys-cart-blocksy-cart-icon-wrap">cart <span class="ys-cart-blocksy-cart-badge" data-ys-cart-blocksy-count>3</span></span>
   </a>
 </header>
@@ -116,7 +116,7 @@ ysE2E.run(async function () {
   // 9. Customizer selective refresh：面板開著時頁首元件整個重繪 → 新的 trigger 節點帶著伺服器端印的
   //    aria-expanded="false"，本外掛必須把它同步回面板實況（v1.2.2，R49 Minor）
   var freshTrigger = '<a href="#ys-e2e-cart-page" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer"'
-    + ' aria-haspopup="dialog" aria-expanded="false" aria-controls="ys-ec-mini-cart-panel" aria-label="Cart">'
+    + ' aria-haspopup="dialog" aria-expanded="false" aria-label="Cart">'
     + '<span class="ys-cart-blocksy-cart-icon-wrap">cart <span class="ys-cart-blocksy-cart-badge" data-ys-cart-blocksy-count>3</span></span></a>';
   T().click(); await tick();
   A('前置：再開（aria-expanded=true）', isOpen() && T().getAttribute('aria-expanded') === 'true');
