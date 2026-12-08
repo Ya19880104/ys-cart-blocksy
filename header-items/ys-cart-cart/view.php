@@ -39,7 +39,7 @@ if ( 'drawer' === $ys_action && class_exists( '\YangSheep\CartBlocksy\YSCartBloc
 	href="<?php echo esc_url( $ys_cart_url ); ?>"
 	class="ys-cart-blocksy-item ys-cart-blocksy-cart"
 	data-ys-cart-blocksy-action="<?php echo esc_attr( $ys_action ); ?>"
-	<?php if ( 'drawer' === $ys_action ) : ?>aria-haspopup="dialog" aria-expanded="false" aria-controls="ys-ec-mini-cart-panel"<?php endif; ?>
+	<?php if ( 'drawer' === $ys_action ) : ?>aria-haspopup="dialog" aria-expanded="false"<?php endif; ?>
 	aria-label="<?php echo esc_attr__( 'Cart', 'ys-cart-blocksy' ); ?>"
 	<?php echo blocksy_attr_to_html( $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<span class="ys-cart-blocksy-cart-icon-wrap">

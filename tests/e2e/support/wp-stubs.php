@@ -28,6 +28,28 @@ namespace {
 			return is_string( $url ) ? $url : '';
 		}
 	}
+	if ( ! function_exists( 'wp_json_encode' ) ) {
+		function wp_json_encode( $value, int $flags = 0 ): string|false { return json_encode( $value, $flags ); }
+	}
+}
+
+namespace YangSheep\Ecommerce\Services\Subscription {
+	/** 一般實體商品快照沒有試用資料；3.0.2 樣板仍需此顯示介面。 */
+	if ( ! class_exists( YSSubscriptionTrialTerms::class, false ) ) {
+		final class YSSubscriptionTrialTerms {
+			public static function cart_line_sentence( array $item ): string { return ''; }
+		}
+	}
+}
+
+namespace YangSheep\Ecommerce\Services\Gift {
+	/** 無贈品的受控快照，僅供本地抽屜互動驗證。 */
+	if ( ! class_exists( YSGiftSelectionService::class, false ) ) {
+		final class YSGiftSelectionService {
+			public static function get_instance(): self { return new self(); }
+			public function offers( array $params ): array { return [ 'generation' => null, 'gift_offers' => [] ]; }
+		}
+	}
 }
 
 namespace YangSheep\Ecommerce\Services\Storefront {

@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>頁首 controls 與現有抽屜</title>
+<link rel="stylesheet" href="{{CORE_URL}}/assets/css/ys-ec-cart.css">
+<link rel="stylesheet" href="{{SELF_URL}}/assets/css/ys-cart-blocksy.css">
+<body><header id="hdr"><a href="#cart" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer" aria-haspopup="dialog" aria-expanded="false" aria-label="Cart">Cart</a></header>
+<main>內容</main><div class="ys-cart-blocksy-drawer-host" data-ys-cart-blocksy-drawer-host><div class="ys-cart-blocksy-drawer-backdrop" data-ys-cart-blocksy-drawer-backdrop aria-hidden="true"></div>{{MINI_CART_HTML}}</div>
+<script id="ys-e2e-results" type="application/json"></script>
+<script src="{{SELF_URL}}/tests/e2e/support/e2e.js"></script>
+<script src="{{CORE_URL}}/assets/js/ys-ec-cart.js"></script><script src="{{BLOCKSY_JS_URL}}"></script>
+<script>
+ysE2E.run(async function () {
+ var A=ysE2E.assert, tick=ysE2E.tick, P=document.getElementById('ys-ec-mini-cart-panel');
+ var T=function(){return document.querySelector('a.ys-cart-blocksy-cart');};
+ A('初始關閉時三個屬性均正確', T().getAttribute('aria-haspopup')==='dialog' && T().getAttribute('aria-controls')===P.id && T().getAttribute('aria-expanded')==='false');
+ T().click(); await tick();
+ A('點擊仍開抽屜並同步 expanded', YsCartBlocksy.miniCart.isOpen() && T().getAttribute('aria-expanded')==='true');
+ document.getElementById('hdr').innerHTML='<a href="#cart" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer" aria-haspopup="dialog" aria-expanded="false" aria-label="Cart">New</a>';
+ // 模擬其他腳本移除屬性，確認同步函式會補齊三個，而非只倚賴初始標記。
+ T().removeAttribute('aria-haspopup'); T().removeAttribute('aria-expanded');
+ await tick();
+ A('重繪 trigger 補齊三屬性並保留開啟狀態', T().getAttribute('aria-haspopup')==='dialog' && T().getAttribute('aria-controls')===P.id && T().getAttribute('aria-expanded')==='true');
+ T().click(); await tick();
+ A('再次點擊仍關抽屜', !YsCartBlocksy.miniCart.isOpen() && T().getAttribute('aria-expanded')==='false');
+ A('關閉後 controls 仍指存在面板', T().getAttribute('aria-controls')===P.id);
+});
+</script></body></html>

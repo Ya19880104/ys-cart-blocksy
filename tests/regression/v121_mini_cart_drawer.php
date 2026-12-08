@@ -58,11 +58,12 @@ $check( 'a2：config selective_refresh 含 ys_cart_click_action', str_contains( 
 $check( 'b1：view 輸出 data-ys-cart-blocksy-action 且只有 drawer／link 兩值',
 	str_contains( $view, "\$ys_action = 'link' === (string) blocksy_akg( 'ys_cart_click_action', \$atts, 'drawer' ) ? 'link' : 'drawer';" )
 		&& str_contains( $view, 'data-ys-cart-blocksy-action="<?php echo esc_attr( $ys_action ); ?>"' ) );
-$check( 'b2：drawer 模式宣告 request_mini_cart_drawer()，href 仍指向購物車頁（no-JS 退路），aria-controls 指向核心面板',
+$check( 'b2：drawer 模式宣告 request_mini_cart_drawer()，保留 href 退路；aria-controls 由 JS 依實際面板補上',
 	str_contains( $view, "if ( 'drawer' === \$ys_action && class_exists( '\\YangSheep\\CartBlocksy\\YSCartBlocksyPlugin' ) )" )
 		&& str_contains( $view, 'YSCartBlocksyPlugin::request_mini_cart_drawer();' )
 		&& str_contains( $view, 'href="<?php echo esc_url( $ys_cart_url ); ?>"' )
-		&& str_contains( $view, 'aria-controls="ys-ec-mini-cart-panel"' ) );
+		&& ! str_contains( $view, 'aria-controls=' )
+		&& str_contains( $js_code, "el.setAttribute('aria-controls', p.id);" ) );
 $check( 'b3：核心低於最低版本時 view 退回 link（在 request_mini_cart_drawer 之前判）',
 	1 === preg_match( "/if \( 'drawer' === \\\$ys_action && ! \\\\YangSheep\\\\CartBlocksy\\\\YSBlocksyDetector::core_supports_mini_cart_drawer\(\) \) \{\s*\\\$ys_action = 'link';\s*\}/", $view )
 		&& strpos( $view, 'core_supports_mini_cart_drawer' ) < strpos( $view, 'request_mini_cart_drawer' ) );

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.7] - 2026-11-09
+
+### Fixed
+
+- 搭配 YS CART 3.0.2 以上時，核心回報這次請求已輸出結帳或補付款表單（YSCheckoutService::checkout_form_rendered() 為 true），就不輸出頁首迷你購物車抽屜，也不為它讀購物車；較舊的核心照舊輸出。頁首購物車的 aria-haspopup、aria-expanded、aria-controls 改由 JS 在面板存在時一起補上、面板不在時一起移除，頁首重繪時同步。
+
 ## [1.2.6] - 2026-10-10
 
 ### Fixed

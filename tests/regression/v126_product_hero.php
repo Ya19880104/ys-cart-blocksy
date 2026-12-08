@@ -254,8 +254,8 @@ $check(
 preg_match( '/^\s*\*\s*Version:\s*([0-9.]+)/m', $main, $header_version );
 preg_match( "/define\( 'YS_CART_BLOCKSY_VERSION', '([0-9.]+)' \)/", $main, $constant_version );
 $check(
-	'版本 1.2.6：入口 Version 與 YS_CART_BLOCKSY_VERSION 相同',
-	'1.2.6' === ( $header_version[1] ?? '' ) && '1.2.6' === ( $constant_version[1] ?? '' ),
+	'版本 1.2.7：入口 Version 與 YS_CART_BLOCKSY_VERSION 相同',
+	'1.2.7' === ( $header_version[1] ?? '' ) && '1.2.7' === ( $constant_version[1] ?? '' ),
 	( $header_version[1] ?? '?' ) . '/' . ( $constant_version[1] ?? '?' )
 );
 $check(
@@ -264,8 +264,8 @@ $check(
 		&& str_contains( $changelog, '商品頁不再出現兩個標題（H1）：在 YS CART 商品頁不輸出 Blocksy 的頁面標題；商店與分類頁不變。' )
 );
 $check(
-	'README：目前版本 1.2.6，並用店家語說明 2.69.10 以後由核心判斷商品頁',
-	str_contains( $readme, '目前版本：**1.2.6**' )
+	'README：目前版本 1.2.7，並用店家語說明 2.69.10 以後由核心判斷商品頁',
+	str_contains( $readme, '目前版本：**1.2.7**' )
 		&& str_contains( $readme, 'YS CART 2.69.10 以後由核心判斷哪一頁是商品頁，較早的版本由本外掛依商品網址判斷' )
 );
 

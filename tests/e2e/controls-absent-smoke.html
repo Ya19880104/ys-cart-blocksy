@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>沒有抽屜的結帳與補付款</title>
+<body><header id="hdr"><a href="#cart" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer" aria-haspopup="dialog" aria-expanded="false" aria-label="Cart">Cart</a></header>
+<script id="ys-e2e-results" type="application/json"></script><script src="{{SELF_URL}}/tests/e2e/support/e2e.js"></script>
+<script>var jsErrors=[];window.addEventListener('error',function(e){jsErrors.push(e.message);});</script>
+<script src="{{CORE_URL}}/assets/js/ys-ec-cart.js"></script><script src="{{BLOCKSY_JS_URL}}"></script>
+<script>
+ysE2E.run(async function () {
+ var A=ysE2E.assert, tick=ysE2E.tick, T=function(){return document.querySelector('a.ys-cart-blocksy-cart');};
+ A('前提：抽屜面板與外框皆不存在', !document.getElementById('ys-ec-mini-cart-panel') && !document.getElementById('ys-ec-mini-cart'));
+ var noDialog=function(){return ['aria-haspopup','aria-expanded','aria-controls'].every(function(attr){return !T().hasAttribute(attr);});};
+ A('初始 trigger 移除全部三個對話框屬性', noDialog());
+ var event=new MouseEvent('click',{bubbles:true,cancelable:true,button:0}); T().dispatchEvent(event); await tick();
+ A('點擊不攔截購物車連結', !event.defaultPrevented && location.hash==='#cart');
+ A('公開開關在無面板時安全退回', YsCartBlocksy.miniCart.open(T())===false && !YsCartBlocksy.miniCart.available());
+ YsCartBlocksy.miniCart.close();
+ document.getElementById('hdr').innerHTML='<a href="#cart" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer" aria-haspopup="dialog" aria-expanded="false" aria-label="Cart">New</a>';
+ T().setAttribute('aria-controls','ys-ec-mini-cart-panel');
+ await tick();
+ A('無面板時重繪 trigger 移除全部三個對話框屬性', noDialog());
+ A('無 JavaScript 例外', jsErrors.length===0, jsErrors.join(','));
+});
+</script></body></html>
