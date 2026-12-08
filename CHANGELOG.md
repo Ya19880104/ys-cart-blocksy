@@ -1,10 +1,21 @@
 # Changelog
 
-## [1.2.7] - 2026-11-09
+## [1.2.7] - 2026-12-09
+
+### Added
+
+- 六個頁首元件（YS 帳號、YS Cart、YS 搜尋 Icon、YS 搜尋框、YS 進階搜尋 Icon、YS 進階搜尋框）的 Design 分頁最後新增「外距（Margin）」，桌機、平板、手機可分開設定。選項型態與輸出方式和 Blocksy 原生頁首搜尋、購物車的外距相同；在自訂工具調整時，預覽框直接套用新的外距，前台不載入這支預覽腳本。沒有設定時不輸出任何 CSS，頁首外觀不變。
+
+### Changed
+
+- 內嵌 YS Plugin Hub Client 由 2.0.8 更新為 2.0.11：
+  - 後台頂層選單名稱由「YS Plugin」改為「YS 工具箱」；市集頁標題「YS 外掛市集」、子選單「外掛市集」、圖示與位置不變。
+  - 市集更新外掛時保留所選版本的 PHP 與 WordPress 最低需求檢查；更新失敗、略過或重新啟用失敗時回報錯誤，不再回報成功。
+  - REST 控制器的內部常數改名，避開 PHP 8.6 對保留字常數名稱的棄用警告；REST 路由不變。
 
 ### Fixed
 
-- 搭配 YS CART 3.0.2 以上時，核心回報這次請求已輸出結帳或補付款表單（YSCheckoutService::checkout_form_rendered() 為 true），就不輸出頁首迷你購物車抽屜，也不為它讀購物車；較舊的核心照舊輸出。頁首購物車的 aria-haspopup、aria-expanded、aria-controls 改由 JS 在面板存在時一起補上、面板不在時一起移除，頁首重繪時同步。
+- 搭配 YS CART 3.0.2 以上時，核心回報這次請求已輸出結帳或補付款表單（YSCheckoutService::checkout_form_rendered() 為 true），就不輸出頁首迷你購物車抽屜，也不為它讀購物車；較舊的核心照舊輸出。頁首購物車的 aria-controls 不再由伺服器印出；aria-haspopup、aria-expanded、aria-controls 由 JS 依面板有無一起設好或一起移除（沒有 JS 時保留伺服器印的 aria-haspopup、aria-expanded），頁首重繪時同步。
 
 ## [1.2.6] - 2026-10-10
 
