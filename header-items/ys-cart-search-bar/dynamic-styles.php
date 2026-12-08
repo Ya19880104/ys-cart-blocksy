@@ -52,3 +52,17 @@ blocksy_output_colors( [
 	],
 	'responsive' => true,
 ] );
+
+// 外距 → --margin（與 Blocksy 原生 headerSearchMargin／headerCartMargin 同一支 blocksy_output_spacing、同樣
+// important；主題 CSS `#header [data-items] > * { margin: var(--margin, 0 10px); }` 套到元件根元素）。
+// 預設 blocksy_spacing_value() 四邊全空 → Blocksy 判為 CT_CSS_SKIP_RULE → 不輸出任何 CSS。
+if ( function_exists( 'blocksy_output_spacing' ) && function_exists( 'blocksy_spacing_value' ) ) {
+	blocksy_output_spacing( [
+		'css'        => $css,
+		'tablet_css' => $tablet_css,
+		'mobile_css' => $mobile_css,
+		'selector'   => blocksy_assemble_selector( $root_selector ),
+		'important'  => true,
+		'value'      => blocksy_akg( 'ysItemMargin', $atts, blocksy_spacing_value() ),
+	] );
+}

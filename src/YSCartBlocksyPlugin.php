@@ -2,11 +2,12 @@
 /**
  * 外掛 bootstrap。
  *
- * 職責僅三件事：
+ * 職責：
  *   1. 把 `header-items/` 目錄註冊給 Blocksy 的 `blocksy:header:items-paths`
  *      filter（官方第三方元件機制；Blocksy Companion 也用同一機制）。
  *   2. 前台載入少量對齊 CSS（僅 Blocksy 主題時）。
  *   3. 缺相依（Blocksy / YS CART）時在外掛頁顯示提示（fail-soft，不 fatal）。
+ *   4. 自訂工具預覽框載入 sync 描述，讓頁首元件的「外距」即時預覽（與 Blocksy Companion 同一機制）。
  *
  * 刻意不做的事：無後台頁、無 REST namespace、無 admin-ajax、無資料表 ——
  * 所有元件設定都在「外觀 → 自訂 → 頁首」走 Blocksy 原生選項系統。
@@ -40,6 +41,7 @@ final class YSCartBlocksyPlugin {
 		add_filter( 'blocksy:header:items-paths', [ self::class, 'register_item_paths' ] );
 
 		add_action( 'wp_enqueue_scripts', [ self::class, 'enqueue_front_assets' ] );
+		add_action( 'customize_preview_init', [ self::class, 'enqueue_customizer_preview' ] );
 		// 20：在核心 YSMiniCart（wp_footer 預設 10）之後，才知道核心有沒有自己輸出迷你購物車。
 		add_action( 'wp_footer', [ self::class, 'maybe_render_mini_cart_drawer' ], 20 );
 		add_action( 'admin_notices', [ self::class, 'maybe_render_dependency_notice' ] );
@@ -83,6 +85,27 @@ final class YSCartBlocksyPlugin {
 			'ys-cart-blocksy',
 			YS_CART_BLOCKSY_URL . 'assets/js/ys-cart-blocksy.js',
 			wp_script_is( 'ys-ec-cart', 'registered' ) ? [ 'ys-ec-cart' ] : [],
+			YS_CART_BLOCKSY_VERSION,
+			true
+		);
+	}
+
+	/**
+	 * 自訂工具預覽框：載入頁首元件的 Blocksy sync 變數描述（外距即時預覽）。
+	 *
+	 * 與 Blocksy Companion 相同：在 customize_preview_init 排入、相依 Blocksy 預覽腳本 ct-customizer
+	 * （Blocksy 自己在預覽框的 wp_enqueue_scripts 才排入它；輸出時相依已就位）、放頁尾。Blocksy 在預覽腳本
+	 * 執行約 1 秒後才觸發 ct:header:sync:collect-variable-descriptors，本腳本在那之前已掛好監聽。
+	 */
+	public static function enqueue_customizer_preview(): void {
+		if ( ! YSBlocksyDetector::is_blocksy() ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'ys-cart-blocksy-customizer-sync',
+			YS_CART_BLOCKSY_URL . 'assets/js/ys-cart-blocksy-customizer-sync.js',
+			[ 'customize-preview', 'ct-customizer' ],
 			YS_CART_BLOCKSY_VERSION,
 			true
 		);

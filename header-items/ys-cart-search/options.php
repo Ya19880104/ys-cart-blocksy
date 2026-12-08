@@ -4,6 +4,7 @@
  *
  * 尺寸/顏色選項刻意「不設 transport」（= refresh 模式）：免 sync.js，
  * Customizer 重載預覽時 dynamic-styles.php 於 server 端重跑即生效。
+ * 外距（ysItemMargin）比照 Blocksy 原生，由 assets/js/ys-cart-blocksy-customizer-sync.js 註冊 sync 描述即時預覽。
  *
  * @package YangSheep\CartBlocksy
  */
@@ -80,6 +81,18 @@ $options = [
 						'inherit' => 'var(--theme-palette-color-2)',
 					],
 				],
+			],
+
+			// 外距：與 Blocksy 原生頁首元件同型（search headerSearchMargin／cart headerCartMargin：ct-spacing、
+			// 預設 blocksy_spacing_value() 四邊全空、響應式、Design 分頁最後一項）。未設定時 dynamic-styles.php
+			// 不輸出任何 CSS；自訂工具即時預覽由 assets/js/ys-cart-blocksy-customizer-sync.js 註冊 sync 描述。
+			'ysItemMargin' => [
+				'label'      => __( '外距（Margin）', 'ys-cart-blocksy' ),
+				'type'       => 'ct-spacing',
+				'divider'    => 'top',
+				'setting'    => [ 'transport' => 'postMessage' ],
+				'value'      => blocksy_spacing_value(),
+				'responsive' => true,
 			],
 		],
 	],

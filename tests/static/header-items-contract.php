@@ -18,6 +18,16 @@ declare(strict_types=1);
  *   B11 v1.1.0：三原始元件皆有 dynamic-styles.php（尺寸 theme-icon-size + 顏色 blocksy_output_colors）。
  *   B12 v1.1.0：兩個智慧搜尋元件存在於 header-items-smart/、guard YSSsShortcodes、Plugin 條件式註冊。
  *   B13 v1.1.0：主程式接上 Hub Client（vendor autoload + YSPluginHubClient::register slug）。
+ *   B17 外距：六個元件（header-items＋header-items-smart 全部目錄）的 Design 分頁都有 ysItemMargin，
+ *       與 Blocksy 原生 headerSearchMargin／headerCartMargin 同型（ct-spacing、預設 blocksy_spacing_value()、
+ *       響應式、divider top、transport postMessage）。
+ *   B18 外距：六個元件的 dynamic-styles.php 用 blocksy_output_spacing 輸出（root selector、important、
+ *       預設 blocksy_spacing_value()），並 guard function_exists（fail-soft）。
+ *   B19 外距：ysItemMargin 不進 selective_refresh（純 CSS，原生外距也不進）。
+ *   B20 外距：主程式在 customize_preview_init 載入預覽 sync 腳本（相依 customize-preview＋ct-customizer、
+ *       頁尾、只在 Blocksy），前台不載入。
+ *   B21 外距：預覽 sync 腳本在 ct:header:sync:collect-variable-descriptors 為六個元件註冊 ysItemMargin
+ *       描述（spacing／margin／responsive／important、元件根 selector），元件清單與磁碟上的目錄一致。
  */
 
 $root = dirname(__DIR__, 2);
@@ -204,6 +214,92 @@ $check(
     && str_contains($smartPanel[1], 'z-index')
     && str_contains($smartPanel[1], 'width:')
     && str_contains($smartPanel[1], 'right: 0')
+);
+
+// ── 頁首元件外距（Margin） ──
+
+// 六個元件＝兩個元件目錄下的全部子目錄（之後新增元件也要補外距，這裡會抓到）。
+$marginItems = [];
+foreach (['header-items', 'header-items-smart'] as $itemsDir) {
+    foreach (glob($root . '/' . $itemsDir . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
+        $marginItems[basename($dir)] = $itemsDir . '/' . basename($dir);
+    }
+}
+ksort($marginItems);
+$check(
+    'B17/B18 margin item list = six item directories on disk (' . implode(',', array_keys($marginItems)) . ')',
+    6 === count($marginItems)
+);
+
+// B17 — options.php：Design 分頁裡有 ysItemMargin（與原生同型）
+$optMissing = [];
+foreach ($marginItems as $id => $rel) {
+    $opts      = $read("{$rel}/options.php");
+    $designPos = strpos($opts, "'title'   => __( 'Design', 'ys-cart-blocksy' )");
+    $marginPos = strpos($opts, "'ysItemMargin' => [");
+    if (false === $designPos || false === $marginPos || $marginPos < $designPos
+        || 1 !== substr_count($opts, "'ysItemMargin'")
+        || 1 !== preg_match(
+            "/'ysItemMargin' => \[\s*'label'\s*=> __\( '外距（Margin）', 'ys-cart-blocksy' \),\s*'type'\s*=> 'ct-spacing',\s*'divider'\s*=> 'top',\s*'setting'\s*=> \[ 'transport' => 'postMessage' \],\s*'value'\s*=> blocksy_spacing_value\(\),\s*'responsive' => true,\s*\]/",
+            $opts
+        )
+    ) {
+        $optMissing[] = $id;
+    }
+}
+$check('B17 ysItemMargin option (ct-spacing, blocksy_spacing_value(), responsive) in Design tab of all six items' . ($optMissing ? ' (bad: ' . implode(',', $optMissing) . ')' : ''), [] === $optMissing);
+
+// B18 — dynamic-styles.php：blocksy_output_spacing（root selector、important、預設全空）
+$dsMarginMissing = [];
+foreach ($marginItems as $id => $rel) {
+    $ds = $read("{$rel}/dynamic-styles.php");
+    if (1 !== preg_match(
+        "/if \( function_exists\( 'blocksy_output_spacing' \) && function_exists\( 'blocksy_spacing_value' \) \) \{\s*blocksy_output_spacing\( \[\s*'css'\s*=> \\\$css,\s*'tablet_css' => \\\$tablet_css,\s*'mobile_css' => \\\$mobile_css,\s*'selector'\s*=> blocksy_assemble_selector\( \\\$root_selector \),\s*'important'\s*=> true,\s*'value'\s*=> blocksy_akg\( 'ysItemMargin', \\\$atts, blocksy_spacing_value\(\) \),\s*\] \);\s*\}/",
+        $ds
+    )) {
+        $dsMarginMissing[] = $id;
+    }
+}
+$check('B18 dynamic-styles outputs ysItemMargin via blocksy_output_spacing (root, important, guarded)' . ($dsMarginMissing ? ' (bad: ' . implode(',', $dsMarginMissing) . ')' : ''), [] === $dsMarginMissing);
+
+// B19 — 不進 selective_refresh
+$srMargin = [];
+foreach ($marginItems as $id => $rel) {
+    if (str_contains($read("{$rel}/config.php"), 'ysItemMargin')) {
+        $srMargin[] = $id;
+    }
+}
+$check('B19 ysItemMargin not in selective_refresh (CSS-only, same as native)' . ($srMargin ? ' (in: ' . implode(',', $srMargin) . ')' : ''), [] === $srMargin);
+
+// B20 — customize_preview_init 載入預覽 sync 腳本（換行先正規化：autocrlf 簽出會是 CRLF）
+$pluginLf      = str_replace("\r\n", "\n", $plugin);
+$previewMethod = '';
+if (1 === preg_match('/public static function enqueue_customizer_preview\(\): void \{(.*?)\n\t\}\n/s', $pluginLf, $pm)) {
+    $previewMethod = $pm[1];
+}
+$check(
+    'B20 preview sync script enqueued on customize_preview_init (customize-preview + ct-customizer, footer, Blocksy only)',
+    str_contains($pluginLf, "add_action( 'customize_preview_init', [ self::class, 'enqueue_customizer_preview' ] );")
+    && str_contains($previewMethod, 'if ( ! YSBlocksyDetector::is_blocksy() ) {')
+    && 1 === preg_match("/wp_enqueue_script\(\s*'ys-cart-blocksy-customizer-sync',\s*YS_CART_BLOCKSY_URL \. 'assets\/js\/ys-cart-blocksy-customizer-sync\.js',\s*\[ 'customize-preview', 'ct-customizer' \],\s*YS_CART_BLOCKSY_VERSION,\s*true\s*\);/", $previewMethod)
+    && !str_contains((string) preg_replace('/public static function enqueue_customizer_preview.*?\n\t\}\n/s', '', $pluginLf), 'ys-cart-blocksy-customizer-sync')
+);
+
+// B21 — 預覽 sync 腳本內容
+$syncJs = $read('assets/js/ys-cart-blocksy-customizer-sync.js');
+preg_match('/var ITEM_IDS = \[(.*?)\];/s', $syncJs, $idsBlock);
+preg_match_all("/'([a-z0-9-]+)'/", $idsBlock[1] ?? '', $jsIds);
+$jsIdList = $jsIds[1] ?? [];
+sort($jsIdList);
+$check(
+    'B21 preview sync registers ysItemMargin descriptor (spacing/margin/responsive/important, root selector) for exactly the six items',
+    '' !== $syncJs
+    && $jsIdList === array_keys($marginItems)
+    && str_contains($syncJs, 'var events = window.ctEvents;')
+    && str_contains($syncJs, 'var sync = window.blocksyCustomizerSync;')
+    && str_contains($syncJs, "events.on('ct:header:sync:collect-variable-descriptors', function (variableDescriptors) {")
+    && 1 === preg_match("/ysItemMargin: \{\s*selector: sync\.assembleSelector\(sync\.getRootSelectorFor\(\{ itemId: args\.itemId \}\)\),\s*type: 'spacing',\s*variable: 'margin',\s*responsive: true,\s*important: true\s*\}/", $syncJs)
+    && !str_contains($syncJs, 'fetch(') && !str_contains($syncJs, 'XMLHttpRequest')
 );
 
 echo "\nv1.1.1 contract: PASS={$pass} FAIL={$fail}\n";
