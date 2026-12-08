@@ -1,5 +1,5 @@
 <?php
-/** ADD-1：保護審查要求的版本條件、載入邊界與真實 fixture 標記。 */
+/** 1.2.7 契約：版本條件、載入邊界與真實 fixture 標記。 */
 declare(strict_types=1);
 $root = dirname(__DIR__, 2);
 $read = static fn(string $file): string => (string) file_get_contents($root . '/' . $file);
@@ -30,5 +30,5 @@ foreach (['controls-present-smoke', 'controls-absent-smoke', 'drawer-checkout-sm
 $html = $read('tests/e2e/controls-present-smoke.html');
 $check('present的host與遮罩標記和PHP一致', str_contains($html, 'class="ys-cart-blocksy-drawer-host" data-ys-cart-blocksy-drawer-host')
     && str_contains($html, 'class="ys-cart-blocksy-drawer-backdrop" data-ys-cart-blocksy-drawer-backdrop aria-hidden="true"'));
-echo "v127 ADD-1: {$pass} PASS / {$fail} FAIL\n";
+echo "v127 contract: {$pass} PASS / {$fail} FAIL\n";
 exit($fail ? 1 : 0);

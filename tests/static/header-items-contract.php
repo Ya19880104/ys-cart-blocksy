@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * ys-cart-blocksy contract（ADR-057 P1 + v1.1.0 擴充）。
+ * ys-cart-blocksy contract（1.0.0 + v1.1.0 擴充）。
  *
  * 鎖定：
  *   B1  入口版本 header == 常數且 >= 1.0.0；CHANGELOG 記錄 1.0.0。

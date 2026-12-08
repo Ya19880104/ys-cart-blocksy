@@ -12,6 +12,7 @@
   - 後台頂層選單名稱由「YS Plugin」改為「YS 工具箱」；市集頁標題「YS 外掛市集」、子選單「外掛市集」、圖示與位置不變。
   - 市集更新外掛時保留所選版本的 PHP 與 WordPress 最低需求檢查；更新失敗、略過或重新啟用失敗時回報錯誤，不再回報成功。
   - REST 控制器的內部常數改名，避開 PHP 8.6 對保留字常數名稱的棄用警告；REST 路由不變。
+- 清理程式內部註記：程式註解、測試與舊版更新紀錄裡的內部編號改成一般說明或刪除，不影響功能。
 
 ### Fixed
 
@@ -45,7 +46,7 @@
 
 ## [1.2.2] - 2026-08-23
 
-R49 對 1.2.1 的三個 Minor 收斂；不改行為契約（狀態唯一真值仍是核心面板 `.ys-ec-mini-cart-open`、零複製購物車邏輯、
+修正 1.2.1 遺留的三個小問題；不改行為契約（狀態唯一真值仍是核心面板 `.ys-ec-mini-cart-open`、零複製購物車邏輯、
 add-on 5 原則）、最低核心版本不變（`YS_CART_BLOCKSY_DRAWER_MIN_CORE = '2.58.2'`）。
 
 ### Fixed
@@ -77,11 +78,11 @@ add-on 5 原則）、最低核心版本不變（`YS_CART_BLOCKSY_DRAWER_MIN_CORE
 
 ### Fixed
 
-- **結帳頁點頁首購物車沒反應**（R48 #2）：核心在結帳頁以 CSS `display:none !important` 隱藏迷你購物車，
+- **結帳頁點頁首購物車沒反應**：核心在結帳頁以 CSS `display:none !important` 隱藏迷你購物車，
   1.2.0 只檢查面板存在就 `preventDefault()`，於是開了一個看不見的面板。現在只在面板「真的能顯示」
   （`#ys-ec-mini-cart` 與面板的 computed `display` 都不是 `none`）時才攔截；否則不攔截，`<a href>` 照常
   前往購物車頁。修飾鍵／非左鍵點擊也交給瀏覽器（新分頁開購物車頁）。
-- **dialog 契約**（R48 #3）：trigger 宣告 `aria-haspopup="dialog"`，但核心面板沒有 dialog 語意、關閉也不還焦點。
+- **dialog 契約**：trigger 宣告 `aria-haspopup="dialog"`，但核心面板沒有 dialog 語意、關閉也不還焦點。
   現在由本外掛 JS 在面板缺少時補上 `role="dialog"`、`aria-labelledby`（核心樣板標題 `#ys-ec-mini-cart-title`）、
   `tabindex="-1"`；開啟時焦點進面板（第一個可聚焦元素）、關閉時焦點回到開啟它的元素（核心加入購物車
   自動開啟時＝當時的焦點元素，通常是加入購物車按鈕）。本外掛自己輸出的抽屜是 **modal**：`aria-modal="true"`、
@@ -98,14 +99,14 @@ add-on 5 原則）、最低核心版本不變（`YS_CART_BLOCKSY_DRAWER_MIN_CORE
   核心低於它時購物車元件自動退回「前往購物車頁」（`YSBlocksyDetector::core_supports_mini_cart_drawer()`），
   不宣告做不到的相依。主檔加 `Requires Plugins: ys-cart`（與 affiliate 一致）。
 
-### 測試（R48 #4：測試入 repo，乾淨 clone 可重跑）
+### 測試（測試入 repo，乾淨 clone 可重跑）
 
 - `.gitignore` 不再忽略 `tests/`。`php tests/run.php` 一次跑：靜態契約、`tests/regression/`、真瀏覽器 e2e。
 - 新增 `tests/e2e/`（headless Chrome `--dump-dom`，載入**真實核心** `ys-ec-cart.js`／CSS 與核心樣板
   `templates/cart/mini-cart.php` 渲染結果）：`drawer-host-smoke`（modal：開關、dialog 屬性、焦點進出、inert、
   Tab 循環、Esc／遮罩／× 關閉、核心自動開啟焦點同步、analytics 監聽仍收到點擊）、`drawer-checkout-smoke`
   （核心結帳 CSS 之下不攔截、走 href）、`floating-mode-smoke`（核心浮動面板：非 modal、核心 outside-click
-  與本外掛 toggle 不打架）。對 1.2.0 的 JS 為 ★ 紅（重現 R48 #2／#3）。
+  與本外掛 toggle 不打架）。對 1.2.0 的 JS 為 ★ 紅（重現上面兩個問題）。
 - `tests/regression/v121_mini_cart_drawer.php`：1.2.x 結構契約（含最低核心版本四處一致）。
 
 ## [1.2.0] - 2026-08-22
@@ -194,7 +195,7 @@ add-on 5 原則）、最低核心版本不變（`YS_CART_BLOCKSY_DRAWER_MIN_CORE
 
 ## [1.0.0] - 2026-06-12
 
-首發（ADR-057 Phase 1）。
+首發。
 
 ### Added
 

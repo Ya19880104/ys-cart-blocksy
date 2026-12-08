@@ -114,7 +114,7 @@ ysE2E.run(async function () {
   A('Ctrl+點擊不攔截（不 preventDefault、面板不開）', ctrlPrevented === false && !isOpen(), String(ctrlPrevented));
 
   // 9. Customizer selective refresh：面板開著時頁首元件整個重繪 → 新的 trigger 節點帶著伺服器端印的
-  //    aria-expanded="false"，本外掛必須把它同步回面板實況（v1.2.2，R49 Minor）
+  //    aria-expanded="false"，本外掛必須把它同步回面板實況（v1.2.2）
   var freshTrigger = '<a href="#ys-e2e-cart-page" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="drawer"'
     + ' aria-haspopup="dialog" aria-expanded="false" aria-label="Cart">'
     + '<span class="ys-cart-blocksy-cart-icon-wrap">cart <span class="ys-cart-blocksy-cart-badge" data-ys-cart-blocksy-count>3</span></span></a>';

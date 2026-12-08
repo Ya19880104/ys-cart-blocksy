@@ -2,7 +2,7 @@
 /**
  * YS CART 商品詳情頁不輸出 Blocksy 的頁面標題。
  *
- * DEMO SITE #5(2)：商品名已經有一個 H1，Blocksy hero 再輸出頁面標題就是第二個 H1。
+ * 商品名已經有一個 H1，Blocksy hero 再輸出頁面標題就是第二個 H1。
  * 這裡讓 hero 不輸出，不用 CSS 藏（DOM 裡不能留兩個 H1）。
  *
  * Blocksy 2.1.52（DEV 實裝）兩種 hero 都看同一個 filter，回 false 就都不輸出：

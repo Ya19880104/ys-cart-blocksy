@@ -1,6 +1,6 @@
 <?php
 /**
- * v1.2.6：YS CART 商品詳情頁不輸出 Blocksy 頁面標題（DEMO SITE #5(2) 雙 H1）。
+ * v1.2.6：YS CART 商品詳情頁不輸出 Blocksy 頁面標題（避免雙 H1）。
  *
  * 行為（每案獨立行程，boot 一次）：
  *   - 商品詳情路由：blocksy:single:has-default-hero 回 false（hero 不輸出）。

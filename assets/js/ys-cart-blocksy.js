@@ -8,7 +8,7 @@
  * 狀態的唯一真值是面板的 .ys-ec-mini-cart-open（核心與本檔都只動它）；MutationObserver 把開／關的
  * 副作用（aria-expanded、背景 inert、焦點進出）同步到任何一方造成的變化。
  *
- * v1.2.1（R48 #2／#3／Minor）
+ * v1.2.1
  *  - 只在面板「真的能顯示」時才攔截點擊：面板不存在、或 #ys-ec-mini-cart／面板被 CSS display:none
  *    藏起來（核心結帳頁就是這樣藏的）→ 不 preventDefault，<a href> 照常前往購物車頁。
  *  - dialog 契約：面板補 role="dialog"、aria-labelledby（核心樣板的標題）。我們自己輸出的抽屜（有
@@ -19,7 +19,7 @@
  *    這次事件派送結束（setTimeout 0），核心「點面板外就關閉」的 document 監聽不會把剛開的面板又關掉。
  *    開／關的依據在 capture phase 先讀（核心監聽可能在我們之前就把面板關了）。
  *
- * v1.2.2（R49 Minor）
+ * v1.2.2
  *  - Customizer selective refresh 會把頁首元件整個重繪（新的 trigger 節點、伺服器端印的 aria-expanded="false"），
  *    面板若正開著就與實況不符：另一個 MutationObserver 看 document.body 的新增節點，只有新增的子樹含 trigger
  *    時才（去抖後）把 aria-expanded 同步回面板實況；不對每次 DOM 變動掃全頁。
