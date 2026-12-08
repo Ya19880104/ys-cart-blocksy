@@ -80,6 +80,18 @@ $options = [
 					],
 				],
 			],
+
+			// 外距：與 Blocksy 原生頁首元件同型（search headerSearchMargin／cart headerCartMargin：ct-spacing、
+			// 預設 blocksy_spacing_value() 四邊全空、響應式、Design 分頁最後一項）。未設定時 dynamic-styles.php
+			// 不輸出任何 CSS；自訂工具即時預覽由 assets/js/ys-cart-blocksy-customizer-sync.js 註冊 sync 描述。
+			'ysItemMargin' => [
+				'label'      => __( '外距（Margin）', 'ys-cart-blocksy' ),
+				'type'       => 'ct-spacing',
+				'divider'    => 'top',
+				'setting'    => [ 'transport' => 'postMessage' ],
+				'value'      => blocksy_spacing_value(),
+				'responsive' => true,
+			],
 		],
 	],
 ];
