@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>頁首購物車的件數不蓋到文字標籤</title>
+<!-- 件數會凸出圖示的右上角。標籤目前固定在圖示右邊；店家用自訂 CSS 或由右到左的語系把標籤換到別的位置時也不能重疊，
+     所以左右上下都量，圖示大小（10～50）與件數位數也一起換。量的是文字實際佔的範圍，不是整個盒子。 -->
+<link rel="stylesheet" href="{{CORE_URL}}/assets/css/ys-ec-cart.css">
+<link rel="stylesheet" href="{{SELF_URL}}/assets/css/ys-cart-blocksy.css">
+<style>header{padding:60px;font-family:system-ui,sans-serif}</style>
+<body>
+<header><a href="#cart" class="ys-cart-blocksy-item ys-cart-blocksy-cart ys-cart-blocksy-cart--with-badge" data-ys-cart-blocksy-action="link" aria-haspopup="dialog" aria-expanded="false" aria-label="購物車"><span class="ys-cart-blocksy-cart-icon-wrap"><svg class="ys-cart-blocksy-icon" aria-hidden="true" viewBox="0 0 24 24"></svg><span class="ys-cart-blocksy-cart-badge" data-ys-cart-blocksy-count>12</span></span><span class="ys-cart-blocksy-label">購物車</span></a></header>
+<script id="ys-e2e-results" type="application/json"></script>
+<script src="{{SELF_URL}}/tests/e2e/support/e2e.js"></script>
+<script>
+ysE2E.run(async function () {
+	var A = ysE2E.assert;
+	var link = document.querySelector('a.ys-cart-blocksy-cart');
+	var badge = document.querySelector('.ys-cart-blocksy-cart-badge');
+	var label = document.querySelector('.ys-cart-blocksy-label');
+	var MIN = 2;
+
+	function textBox(el) {
+		var range = document.createRange();
+		range.selectNodeContents(el);
+		return range.getBoundingClientRect();
+	}
+	/** 兩個範圍之間的空隙；重疊時是負的。 */
+	function clearance(a, b) {
+		return Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom);
+	}
+	function worst(direction, dir) {
+		var result = { gap: Infinity, at: '' };
+		link.style.flexDirection = direction;
+		document.documentElement.dir = dir;
+		['10px', '18px', '50px'].forEach(function (size) {
+			link.style.setProperty('--theme-icon-size', size);
+			['3', '12', '128'].forEach(function (count) {
+				badge.textContent = count;
+				var gap = clearance(badge.getBoundingClientRect(), textBox(label));
+				if (gap < result.gap) { result = { gap: gap, at: '圖示 ' + size + '、件數 ' + count }; }
+			});
+		});
+		return result;
+	}
+	function check(name, direction, dir) {
+		var result = worst(direction, dir);
+		A(name + '：件數與標籤至少隔 ' + MIN + 'px', result.gap >= MIN, result.gap.toFixed(1) + 'px，' + result.at);
+	}
+
+	check('標籤在右', 'row', 'ltr');
+	check('標籤在左', 'row-reverse', 'ltr');
+	check('標籤在上', 'column-reverse', 'ltr');
+	check('標籤在下', 'column', 'ltr');
+	check('由右到左的語系', 'row', 'rtl');
+
+	document.documentElement.dir = 'ltr';
+	link.style.flexDirection = '';
+	link.style.removeProperty('--theme-icon-size');
+	link.classList.remove('ys-cart-blocksy-cart--with-badge');
+	badge.remove();
+	var icon = document.querySelector('.ys-cart-blocksy-icon').getBoundingClientRect();
+	A('不顯示件數的店，圖示與標籤的間距照舊是 6px', Math.abs(label.getBoundingClientRect().left - icon.right - 6) < 0.5, (label.getBoundingClientRect().left - icon.right).toFixed(1));
+});
+</script></body></html>

@@ -37,7 +37,7 @@ if ( 'drawer' === $ys_action && class_exists( '\YangSheep\CartBlocksy\YSCartBloc
 
 <a
 	href="<?php echo esc_url( $ys_cart_url ); ?>"
-	class="ys-cart-blocksy-item ys-cart-blocksy-cart"
+	class="ys-cart-blocksy-item ys-cart-blocksy-cart<?php echo $ys_show_badge ? ' ys-cart-blocksy-cart--with-badge' : ''; ?>"
 	data-ys-cart-blocksy-action="<?php echo esc_attr( $ys_action ); ?>"
 	<?php if ( 'drawer' === $ys_action ) : ?>aria-haspopup="dialog" aria-expanded="false"<?php endif; ?>
 	aria-label="<?php echo esc_attr__( '購物車', 'ys-cart-blocksy' ); ?>"

@@ -235,7 +235,8 @@ $check(
 $optMissing = [];
 foreach ($marginItems as $id => $rel) {
     $opts      = $read("{$rel}/options.php");
-    $designPos = strpos($opts, "'title'   => __( 'Design', 'ys-cart-blocksy' )");
+    // 購物車元件的分頁名稱是中文「設計」，其他元件是 Design。
+    $designPos = strpos($opts, "'title'   => __( '" . ('ys-cart-cart' === $id ? '設計' : 'Design') . "', 'ys-cart-blocksy' )");
     $marginPos = strpos($opts, "'ysItemMargin' => [");
     if (false === $designPos || false === $marginPos || $marginPos < $designPos
         || 1 !== substr_count($opts, "'ysItemMargin'")

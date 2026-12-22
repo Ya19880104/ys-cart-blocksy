@@ -137,7 +137,7 @@ foreach ( $items as $id => $item_dir ) {
 	$options = $load_options( $item_dir );
 	$design  = null;
 	foreach ( $options as $entry ) {
-		if ( is_array( $entry ) && 'tab' === ( $entry['type'] ?? '' ) && 'Design' === ( $entry['title'] ?? '' ) ) {
+		if ( is_array( $entry ) && 'tab' === ( $entry['type'] ?? '' ) && in_array( $entry['title'] ?? '', [ 'Design', '設計' ], true ) ) {
 			$design = $entry['options'] ?? null;
 		}
 	}

@@ -51,8 +51,8 @@ echo "-- v1.2.x mini cart drawer (structure) --\n";
 $check( 'a1：options 有 ys_cart_click_action（ct-radio，drawer／link，預設 drawer）',
 	str_contains( $options, "'ys_cart_click_action' => [" )
 		&& 1 === preg_match( "/'ys_cart_click_action' => \[\s*'label'[^\]]*'type'\s*=>\s*'ct-radio'[^\]]*'value'\s*=>\s*'drawer'/s", $options )
-		&& str_contains( $options, "'drawer' => __( 'Open mini cart drawer'" )
-		&& str_contains( $options, "'link'   => __( 'Go to cart page'" ) );
+		&& str_contains( $options, "'drawer' => __( '開啟迷你購物車'" )
+		&& str_contains( $options, "'link'   => __( '前往購物車頁'" ) );
 $check( 'a2：config selective_refresh 含 ys_cart_click_action', str_contains( $config, "'ys_cart_click_action'," ) );
 
 $check( 'b1：view 輸出 data-ys-cart-blocksy-action 且只有 drawer／link 兩值',

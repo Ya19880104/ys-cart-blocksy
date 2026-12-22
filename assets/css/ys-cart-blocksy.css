@@ -55,6 +55,12 @@ a.ys-cart-blocksy-cart:hover {
 	color: var(--theme-icon-hover-color, inherit);
 }
 
+/* 件數凸出圖示的右上角（往右 9px、往上 7px），圖示與文字標籤的間距要比它大，標籤在哪一邊才都不會被蓋到。
+   件數是 0 時也留同樣的間距，加入第一件商品時頁首才不會跳動。 */
+a.ys-cart-blocksy-cart--with-badge {
+	gap: 12px;
+}
+
 /* 滑過時只淡圖示與文字標籤；件數跟著變淡會讓字和底的對比不夠。 */
 a.ys-cart-blocksy-cart .ys-cart-blocksy-icon,
 a.ys-cart-blocksy-cart .ys-cart-blocksy-label {
