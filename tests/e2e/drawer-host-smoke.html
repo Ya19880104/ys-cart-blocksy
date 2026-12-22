@@ -31,7 +31,8 @@
 </div>
 <script id="ys-e2e-results" type="application/json"></script>
 <script src="{{SELF_URL}}/tests/e2e/support/e2e.js"></script>
-<!-- 真實 enqueue 序：核心 ys-ec-cart 先（本外掛 JS 相依它） -->
+<!-- 真實 enqueue 序：核心共用的對話框工具 → 核心 ys-ec-cart → 本外掛 JS -->
+<script src="{{CORE_URL}}/assets/js/frontend/ys-ec-dialog.js"></script>
 <script src="{{CORE_URL}}/assets/js/ys-ec-cart.js"></script>
 <script src="{{BLOCKSY_JS_URL}}"></script>
 <script>

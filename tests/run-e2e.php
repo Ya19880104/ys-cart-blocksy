@@ -30,7 +30,7 @@ $fail = static function ( string $msg, int $code ): never {
 // ---- 相依：核心原始碼 ----
 $core = (string) ( getenv( 'YS_CART_CORE_PATH' ) ?: dirname( $root ) . DIRECTORY_SEPARATOR . 'ys-cart' );
 $core = rtrim( str_replace( '\\', '/', $core ), '/' );
-foreach ( [ 'assets/js/ys-ec-cart.js', 'assets/css/ys-ec-cart.css', 'assets/css/ys-ec-checkout.css', 'templates/cart/mini-cart.php' ] as $rel ) {
+foreach ( [ 'assets/js/frontend/ys-ec-dialog.js', 'assets/js/ys-ec-cart.js', 'assets/css/ys-ec-cart.css', 'assets/css/ys-ec-checkout.css', 'templates/cart/mini-cart.php' ] as $rel ) {
 	if ( ! is_file( $core . '/' . $rel ) ) {
 		$fail( "YS CART 核心缺 {$rel}（YS_CART_CORE_PATH={$core}）", 2 );
 	}

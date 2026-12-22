@@ -25,6 +25,8 @@
 {{MINI_CART_HTML}}
 <script id="ys-e2e-results" type="application/json"></script>
 <script src="{{SELF_URL}}/tests/e2e/support/e2e.js"></script>
+<!-- 核心的 ys-ec-cart 相依共用的對話框工具，正式頁面一定先載入它 -->
+<script src="{{CORE_URL}}/assets/js/frontend/ys-ec-dialog.js"></script>
 <script src="{{CORE_URL}}/assets/js/ys-ec-cart.js"></script>
 <script src="{{BLOCKSY_JS_URL}}"></script>
 <script>
@@ -67,11 +69,9 @@ ysE2E.run(async function () {
     '已知：核心關閉面板時自己把焦點移到右下角浮動按鈕，要由核心改；目前焦點在 ' + (document.activeElement && (document.activeElement.id || document.activeElement.className)));
 
   // 5. 核心自己的浮動按鈕開關：opener＝當時焦點元素（toggle），關閉後焦點回它
-  //    已知不通過（YS CART 3.0.5.1 起實測）：核心開面板改用共用的對話框工具（assets/js/frontend/ys-ec-dialog.js），
-  //    這個測試頁沒有載入它，浮動按鈕點了不會開。正式頁面由核心一起載入，不受影響。
   toggle.focus(); toggle.click(); await tick(120);
   A('核心浮動按鈕開 → aria-expanded 同步、焦點進面板', isOpen() && T().getAttribute('aria-expanded') === 'true' && document.activeElement === closeBtn,
-    '已知：測試頁沒有載入核心的對話框工具；window.YsEcDialog 是 ' + typeof window.YsEcDialog);
+    '面板開著：' + isOpen() + '；焦點在 ' + (document.activeElement && (document.activeElement.id || document.activeElement.className)));
   toggle.click(); await tick();
   A('核心浮動按鈕關 → 焦點回浮動按鈕', !isOpen() && document.activeElement === toggle, document.activeElement && document.activeElement.id);
   history.replaceState(null, '', location.pathname);
