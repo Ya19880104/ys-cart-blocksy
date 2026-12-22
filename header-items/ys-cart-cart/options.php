@@ -55,7 +55,7 @@ $options = [
 					'ys_cart_label' => [
 						'label'  => __( 'Label', 'ys-cart-blocksy' ),
 						'type'   => 'text',
-						'value'  => __( 'Cart', 'ys-cart-blocksy' ),
+						'value'  => __( '購物車', 'ys-cart-blocksy' ),
 						'design' => 'block',
 					],
 				],

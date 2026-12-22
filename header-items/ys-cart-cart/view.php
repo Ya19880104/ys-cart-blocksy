@@ -22,7 +22,7 @@ $ys_count      = (int) \YangSheep\Ecommerce\Handlers\YSCartHandler::get_instance
 $ys_cart_url   = \YangSheep\Ecommerce\Services\Setup\YSPageResolver::url( 'cart', 'cart/' );
 $ys_show_badge = 'yes' === (string) blocksy_akg( 'ys_cart_show_badge', $atts, 'yes' );
 $ys_show_label = 'yes' === (string) blocksy_akg( 'ys_cart_show_label', $atts, 'no' );
-$ys_label      = (string) blocksy_akg( 'ys_cart_label', $atts, __( 'Cart', 'ys-cart-blocksy' ) );
+$ys_label      = (string) blocksy_akg( 'ys_cart_label', $atts, __( '購物車', 'ys-cart-blocksy' ) );
 // v1.2.0：點擊行為（drawer＝開啟核心迷你購物車；link＝前往購物車頁）。href 永遠保留購物車頁當
 // no-JS／drawer 不存在時的退路。
 // v1.2.1：核心低於 YS_CART_BLOCKSY_DRAWER_MIN_CORE 時強制 link（不宣告做不到的相依）。
@@ -40,7 +40,7 @@ if ( 'drawer' === $ys_action && class_exists( '\YangSheep\CartBlocksy\YSCartBloc
 	class="ys-cart-blocksy-item ys-cart-blocksy-cart"
 	data-ys-cart-blocksy-action="<?php echo esc_attr( $ys_action ); ?>"
 	<?php if ( 'drawer' === $ys_action ) : ?>aria-haspopup="dialog" aria-expanded="false"<?php endif; ?>
-	aria-label="<?php echo esc_attr__( 'Cart', 'ys-cart-blocksy' ); ?>"
+	aria-label="<?php echo esc_attr__( '購物車', 'ys-cart-blocksy' ); ?>"
 	<?php echo blocksy_attr_to_html( $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<span class="ys-cart-blocksy-cart-icon-wrap">
 		<svg class="ys-cart-blocksy-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

@@ -23,7 +23,7 @@ foreach (['controls-present-smoke', 'controls-absent-smoke', 'drawer-checkout-sm
     $ok = [] !== $links[0];
     foreach ($links[0] as $link) {
         $ok = $ok && str_contains($link, 'aria-haspopup="dialog"') && str_contains($link, 'aria-expanded="false"')
-            && str_contains($link, 'aria-label="Cart"') && !str_contains($link, 'aria-controls=');
+            && str_contains($link, 'aria-label="購物車"') && !str_contains($link, 'aria-controls=');
     }
     $check($name . '頁首標記與PHP view一致', $ok);
 }

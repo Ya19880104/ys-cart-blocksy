@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>頁首購物車件數的對比</title>
+<!-- 件數的字與底在各種主色下都要 4.5:1 以上，而且本來就夠深的主色要原樣顯示。
+     顏色一律用瀏覽器畫出來的像素換算，不看樣式表寫了什麼。 -->
+<link rel="stylesheet" href="{{CORE_URL}}/assets/css/ys-ec-cart.css">
+<link rel="stylesheet" href="{{SELF_URL}}/assets/css/ys-cart-blocksy.css">
+<style>header{padding:20px} .light{background:#fff;color:#3a4f66} .dark{background:#0f1720;color:#fff}</style>
+<body>
+<header class="light"><a href="#cart" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="link" aria-haspopup="dialog" aria-expanded="false" aria-label="購物車"><span class="ys-cart-blocksy-cart-icon-wrap"><svg class="ys-cart-blocksy-icon" aria-hidden="true" viewBox="0 0 24 24"></svg><span class="ys-cart-blocksy-cart-badge" data-ys-cart-blocksy-count>12</span></span></a></header>
+<header class="dark"><a href="#cart" class="ys-cart-blocksy-item ys-cart-blocksy-cart" data-ys-cart-blocksy-action="link" aria-haspopup="dialog" aria-expanded="false" aria-label="購物車"><span class="ys-cart-blocksy-cart-icon-wrap"><svg class="ys-cart-blocksy-icon" aria-hidden="true" viewBox="0 0 24 24"></svg><span class="ys-cart-blocksy-cart-badge" data-ys-cart-blocksy-count>12</span></span></a></header>
+<script id="ys-e2e-results" type="application/json"></script>
+<script src="{{SELF_URL}}/tests/e2e/support/e2e.js"></script>
+<script>
+ysE2E.run(async function () {
+	var A = ysE2E.assert;
+	var root = document.documentElement;
+	var badges = Array.prototype.slice.call(document.querySelectorAll('.ys-cart-blocksy-cart-badge'));
+	var canvas = document.createElement('canvas');
+	canvas.width = canvas.height = 1;
+	var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+	/** 任何 CSS 顏色 → 疊在 under 上實際畫出來的 [r, g, b]。 */
+	function pixel(color, under) {
+		ctx.fillStyle = under; ctx.fillRect(0, 0, 1, 1);
+		ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1);
+		return Array.prototype.slice.call(ctx.getImageData(0, 0, 1, 1).data, 0, 3);
+	}
+	function luminance(rgb) {
+		var c = rgb.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+		return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+	}
+	function ratio(a, b) {
+		var x = luminance(a), y = luminance(b);
+		return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+	}
+	function measure(badge) {
+		var under = getComputedStyle(badge.closest('header')).backgroundColor;
+		var style = getComputedStyle(badge);
+		var background = pixel(style.backgroundColor, under);
+		return { background: background, ratio: ratio(pixel(style.color, 'rgb(' + background.join(',') + ')'), background) };
+	}
+
+	A('量測方法自檢：黑白 21:1', Math.abs(ratio([0, 0, 0], [255, 255, 255]) - 21) < 0.01);
+	A('量測方法自檢：Blocksy 預設藍配白字不到 4.5:1', ratio(pixel('#2872fa', '#fff'), [255, 255, 255]) < 4.5);
+
+	var primaries = {
+		'Blocksy 預設藍': '#2872fa', '灰藍': '#8fa8b8', '黃': '#ffd400', '粉': '#f7b6c2', '橘': '#ff7a00', '亮綠': '#00d084',
+		'紅': '#e02020', '白': '#ffffff', '半透明藍': 'rgba(40, 114, 250, 0.4)', 'hsl 寫法': 'hsl(45 90% 60%)', '指向另一個變數': 'var(--brand)'
+	};
+	root.style.setProperty('--brand', '#e8a33d');
+	Object.keys(primaries).forEach(function (name) {
+		root.style.setProperty('--theme-palette-color-1', primaries[name]);
+		badges.forEach(function (badge) {
+			var result = measure(badge);
+			A(name + '：' + badge.closest('header').className + ' 頁首 4.5:1 以上', result.ratio >= 4.5, result.ratio.toFixed(2) + ' rgb(' + result.background.join(',') + ')');
+		});
+	});
+
+	var kept = { '深藍': '#1a3c6e', '深紅': '#930a13', '黑': '#000000', '深綠': '#0b5d3b' };
+	Object.keys(kept).forEach(function (name) {
+		root.style.setProperty('--theme-palette-color-1', kept[name]);
+		var expected = pixel(kept[name], '#fff');
+		var result = measure(badges[0]);
+		var same = result.background.every(function (v, i) { return Math.abs(v - expected[i]) <= 1; });
+		A(name + '：本來就夠深，照店家的主色顯示', same && result.ratio >= 4.5, 'rgb(' + result.background.join(',') + ')');
+	});
+
+	root.style.setProperty('--theme-palette-color-1', '#2872fa');
+	var blue = measure(badges[0]).background;
+	A('調深後還是店家的色相', blue[2] > blue[1] && blue[1] > blue[0] && blue[2] > 200, 'rgb(' + blue.join(',') + ')');
+	root.style.removeProperty('--theme-palette-color-1');
+	A('沒有設定主色時仍有底色且 4.5:1 以上', measure(badges[0]).ratio >= 4.5);
+});
+</script></body></html>

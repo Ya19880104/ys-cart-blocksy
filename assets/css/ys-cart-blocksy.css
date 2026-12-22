@@ -48,11 +48,21 @@ a.ys-cart-blocksy-cart {
 	text-decoration: none;
 	padding: 5px;
 	border-radius: 4px;
-	transition: color 0.15s ease, opacity 0.15s ease;
+	transition: color 0.15s ease;
 }
 
 a.ys-cart-blocksy-cart:hover {
 	color: var(--theme-icon-hover-color, inherit);
+}
+
+/* 滑過時只淡圖示與文字標籤；件數跟著變淡會讓字和底的對比不夠。 */
+a.ys-cart-blocksy-cart .ys-cart-blocksy-icon,
+a.ys-cart-blocksy-cart .ys-cart-blocksy-label {
+	transition: opacity 0.15s ease;
+}
+
+a.ys-cart-blocksy-cart:hover .ys-cart-blocksy-icon,
+a.ys-cart-blocksy-cart:hover .ys-cart-blocksy-label {
 	opacity: 0.85;
 }
 
@@ -74,11 +84,25 @@ a.ys-cart-blocksy-cart:hover {
 	height: 16px;
 	padding: 0 4px;
 	border-radius: 999px;
-	background: var(--theme-palette-color-1, #930a13);
+	background: #333; /* 不支援下面相對色彩語法的舊瀏覽器用這個固定底色 */
 	color: #fff;
 	font-size: 10px;
 	font-weight: 700;
 	line-height: 1;
+}
+
+/* 件數底色跟著店家在 Blocksy 設定的主色（色盤第 1 色），白字對比保證 4.5:1 以上：
+   xyz 的 y 就是相對亮度，0.18 以下白字有 4.56:1，主色照原樣；比這個亮就三個值等比例降到 0.18，色相不變。
+   半透明的主色改成不透明，免得對比隨頁首底色變動。 */
+@supports (color: color(from red xyz-d65 calc(x * min(1, 0.18 / max(y, 0.001))) y z / 1)) {
+	.ys-cart-blocksy-cart-badge {
+		background: color(
+			from var(--theme-palette-color-1, #930a13) xyz-d65
+			calc(x * min(1, 0.18 / max(y, 0.001)))
+			calc(y * min(1, 0.18 / max(y, 0.001)))
+			calc(z * min(1, 0.18 / max(y, 0.001))) / 1
+		);
+	}
 }
 
 /* ─── 帳號（核心模式：包核心 [ys_ec_user_icon] 輸出） ─── */

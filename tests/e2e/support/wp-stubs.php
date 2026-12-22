@@ -19,6 +19,15 @@ namespace {
 	if ( ! function_exists( 'esc_url' ) ) {
 		function esc_url( $url ): string { return htmlspecialchars( (string) $url, ENT_QUOTES, 'UTF-8' ); }
 	}
+	if ( ! function_exists( '__' ) ) {
+		function __( $text, $domain = 'default' ): string { return (string) $text; }
+	}
+	if ( ! function_exists( 'esc_attr__' ) ) {
+		function esc_attr__( $text, $domain = 'default' ): string { return esc_attr( $text ); }
+	}
+	if ( ! function_exists( 'esc_html__' ) ) {
+		function esc_html__( $text, $domain = 'default' ): string { return esc_html( $text ); }
+	}
 	if ( ! function_exists( 'wp_create_nonce' ) ) {
 		function wp_create_nonce( $action = -1 ): string { return 'e2e-nonce'; }
 	}
@@ -38,6 +47,24 @@ namespace YangSheep\Ecommerce\Services\Subscription {
 	if ( ! class_exists( YSSubscriptionTrialTerms::class, false ) ) {
 		final class YSSubscriptionTrialTerms {
 			public static function cart_line_sentence( array $item ): string { return ''; }
+		}
+	}
+}
+
+namespace YangSheep\Ecommerce\Services\ProductContent {
+	/** 快照的商品圖都是空字串；3.0.5 起樣板用它濾掉影片網址。 */
+	if ( ! class_exists( YSProductGalleryMedia::class, false ) ) {
+		final class YSProductGalleryMedia {
+			public static function image_or_empty( string $url ): string { return $url; }
+		}
+	}
+}
+
+namespace YangSheep\Ecommerce\Services\Order {
+	/** 新版樣板的金額格式；快照只有整數元。 */
+	if ( ! class_exists( YSOrderAmountDisplay::class, false ) ) {
+		final class YSOrderAmountDisplay {
+			public static function format_amount( mixed $amount ): string { return number_format( (float) $amount ); }
 		}
 	}
 }
