@@ -97,6 +97,11 @@ a.ys-cart-blocksy-cart:hover .ys-cart-blocksy-label {
 	line-height: 1;
 }
 
+/* 購物車是空的時候件數帶 hidden；上面的 display 會蓋掉瀏覽器內建的隱藏，這裡寫回來。 */
+.ys-cart-blocksy-cart-badge[hidden] {
+	display: none;
+}
+
 /* 件數底色跟著店家在 Blocksy 設定的主色（色盤第 1 色），白字對比保證 4.5:1 以上：
    xyz 的 y 就是相對亮度，0.18 以下白字有 4.56:1，主色照原樣；比這個亮就三個值等比例降到 0.18，色相不變。
    半透明的主色改成不透明，免得對比隨頁首底色變動。 */
